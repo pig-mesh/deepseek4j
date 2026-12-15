@@ -225,6 +225,16 @@ class DeepSeekSearchChatTest {
 	}
 
 	@Test
+	void streamingLogsPreserveTransportErrorsBeforeResponseHeaders() {
+		client.shutdown();
+		client = DeepSeekClient.builder().baseUrl(server.url("/v1/").toString()).openAiApiKey("test-key")
+				.logStreamingResponses().build();
+		server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START));
+		assertThatThrownBy(() -> client.chatFluxCompletion("问题").blockLast(TIMEOUT))
+				.hasRootCauseInstanceOf(java.io.IOException.class);
+	}
+
+	@Test
 	void searchTransportErrorsStopBeforeCallingTheModel() {
 		server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START));
 		assertThatThrownBy(() -> client.chatSearchCompletion("问题").blockLast(TIMEOUT))

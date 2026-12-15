@@ -204,7 +204,9 @@ class StreamingRequestExecutor<Request, Response, ResponseContent> {
 
 				if (logStreamingResponses) {
 					log.debug("onFailure()", t);
-					responseLogger.log(response);
+					if (response != null) {
+						responseLogger.log(response);
+					}
 				}
 
 				if (t != null) {
